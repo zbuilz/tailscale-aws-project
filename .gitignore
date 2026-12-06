@@ -1,0 +1,31 @@
+# Terraform working files and state (state contains account IDs, ARNs and IPs)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.tfstate.lock.info
+
+# Variable files may hold environment-specific values (e.g. aws_profile)
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# Credentials and secrets: never commit
+.env
+.env.*
+*.pem
+*.key
+tskey-*
+.aws/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

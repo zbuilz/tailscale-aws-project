@@ -1,0 +1,9 @@
+#!/bin/bash
+# EC2 2: dedicated Tailscale SSH device (Amazon Linux 2023). Not a router.
+# Tailscale SSH is enabled during interactive `tailscale up --ssh` over SSM.
+
+# Install Tailscale (official Amazon Linux 2023 steps) and start the daemon.
+yum install -y yum-utils
+yum-config-manager --add-repo https://pkgs.tailscale.com/stable/amazon-linux/2023/tailscale.repo
+yum install -y tailscale
+systemctl enable --now tailscaled

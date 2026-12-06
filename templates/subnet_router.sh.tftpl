@@ -1,0 +1,13 @@
+#!/bin/bash
+# EC2 1: Tailscale subnet router (Amazon Linux 2023).
+# `tailscale up` is run interactively over SSM, so no auth key is stored anywhere.
+
+# Persistent IPv4 forwarding, required for a subnet router.
+echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/99-tailscale.conf
+sysctl -p /etc/sysctl.d/99-tailscale.conf
+
+# Install Tailscale (official Amazon Linux 2023 steps) and start the daemon.
+yum install -y yum-utils
+yum-config-manager --add-repo https://pkgs.tailscale.com/stable/amazon-linux/2023/tailscale.repo
+yum install -y tailscale
+systemctl enable --now tailscaled
