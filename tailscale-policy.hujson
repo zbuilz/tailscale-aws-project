@@ -1,0 +1,110 @@
+{
+	"tagOwners": {
+		// Only admin (me) can register devices with these tags via "autogroup:admin".
+		"tag:subnet-router": ["autogroup:admin"],
+		"tag:ssh-demo":      ["autogroup:admin"],
+	},
+
+	"hosts": {
+		"aws-private-subnet": "10.20.2.0/24", //Policy nickname for Private Instance CIDR, not a tailscale device so it can't get a tag.
+	},
+
+	"grants": [
+		// My own (user-owned, untagged) devices can reach each other.
+		{
+			"src": ["autogroup:member"], //logged-in people in the tailnet (me)
+			"dst": ["autogroup:self"],   //devices owned by that same person (my Mac, iPhone, etc.)
+			"ip":  ["*"],                //any port/protocol between those devices
+		},
+
+		// Flow 1 - subnet routing: only my user, only HTTP on tcp/8080.
+		// Need route approval first 10.20.2.0/24 then this grant is what actually permits traffic to it.
+		{
+			"src": ["you@example.com"],
+			"dst": ["aws-private-subnet"],
+			"ip":  ["tcp:8080"],
+		},
+
+		// Flow 2 - network access to the SSH device on port 22
+		{
+			"src": ["you@example.com"],
+			"dst": ["tag:ssh-demo"],
+			"ip":  ["tcp:22"],
+		},
+
+		// Router inspection (optional for demo): network access to the router's own Tailscale IP on tcp/22.
+		// Matching "ssh" rule below.
+		{
+			"src": ["you@example.com"],
+			"dst": ["tag:subnet-router"],
+			"ip":  ["tcp:22"],
+		},
+	],
+
+	"ssh": [
+		// Default rule, users may SSH into their own devices in check mode.
+		{
+			"action": "check",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot", "root"],
+		},
+
+		// Flow 2: my user -> SSH device, only as ec2-user, with browser re-auth
+		// (check mode, default 12h check period). No root login.
+		{
+			"action": "check",
+			"src":    ["you@example.com"],
+			"dst":    ["tag:ssh-demo"],
+			"users":  ["ec2-user"],
+		},
+
+		// Flow 1 Optional: Subnet Router inspection
+		{
+			"action": "check",
+			"src":    ["you@example.com"],
+			"dst":    ["tag:subnet-router"],
+			"users":  ["ec2-user"],
+		},
+	],
+
+	"tests": [
+		// Router inspection: my user may reach the router on tcp/22 (Tailscale SSH).
+		{
+			"src":    "you@example.com",
+			"accept": ["tag:subnet-router:22"],
+		},
+
+		// Flow 1 to private instance allowed on 8080. Quick check that there's no SSH connection to private instance.
+		{
+			"src":    "you@example.com",
+			"accept": ["10.20.2.10:8080"], //access to private instance
+			"deny":   ["10.20.2.10:22"], //ensuring SSH to private instance does not work
+		},
+
+		// Test that servers cannot initiate connections to my laptop for least privilege.
+		{
+			"src":  "tag:subnet-router",
+			"deny": ["you@example.com:22", "tag:ssh-demo:22"],
+		},
+		{
+			"src":  "tag:ssh-demo",
+			"deny": ["you@example.com:22"],
+		},
+	],
+
+	"sshTests": [
+		{
+			"src":   "you@example.com",
+			"dst":   ["tag:ssh-demo"],
+			"check": ["ec2-user"],
+			"deny":  ["root"],
+		},
+		{
+			"src":   "you@example.com",
+			"dst":   ["tag:subnet-router"],
+			"check": ["ec2-user"],
+			"deny":  ["root"],
+		},
+	],
+}

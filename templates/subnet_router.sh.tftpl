@@ -11,3 +11,23 @@ yum install -y yum-utils
 yum-config-manager --add-repo https://pkgs.tailscale.com/stable/amazon-linux/2023/tailscale.repo
 yum install -y tailscale
 systemctl enable --now tailscaled
+
+# Drop forwarded packets by default, as Tailscale's subnet router docs advise.
+# Tailscale adds its own chain (ts-forward) that still allows tailnet traffic in
+# and the replies back out, so the subnet route keeps working.
+cat > /etc/systemd/system/forward-default-deny.service <<'EOF'
+[Unit]
+Description=Default-deny packet forwarding
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/iptables -P FORWARD DROP
+ExecStart=/usr/sbin/ip6tables -P FORWARD DROP
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now forward-default-deny.service

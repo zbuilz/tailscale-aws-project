@@ -13,6 +13,8 @@ resource "aws_instance" "subnet_router" {
   source_dest_check = false
 
   user_data = templatefile("${path.module}/templates/subnet_router.sh.tftpl", {})
+  # User data only runs on first boot, so replace the instance when it changes
+  user_data_replace_on_change = true
 
   metadata_options {
     http_tokens = "required"
@@ -71,6 +73,7 @@ resource "aws_instance" "private_app" {
   user_data = templatefile("${path.module}/templates/private_http.sh.tftpl", {
     http_port = var.http_port
   })
+
   # Replace on any template changes
   user_data_replace_on_change = true
 
