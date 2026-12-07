@@ -27,7 +27,18 @@ The blue lines are the WireGuard tunnels drawn logically. Physically they go ove
 ## What I would change if given more time
 
 - Remove the single point of failure. Everything is in one availability zone and there is one router. I would add a second subnet router in another AZ advertising the same route so Tailscale can fail over.
+- add `autoApprovers` so the router's `10.20.2.0/24` route is approved automatically for `tag:subnet-router`. I approved the route by hand here so the step can be visible in the demo.
 - Add logging and monitoring. On the AWS side, CloudWatch alarms for things such as instance status, network and CPU metrics. Also add VPC Flow Logs to see forwarded traffic. On the Tailscale side, configuration audit logs are on by default, and network flow logs (a paid plan feature) could be streamed to a SIEM.
 - If clients actually need IPv6 through the router, I would turn on IPv6 forwarding (`net.ipv6.conf.all.forwarding = 1`) and advertise an IPv6 range.
 - Enable UDP GRO forwarding on the subnet router if throughput matters.
 - Remote state in S3 with locking instead of local state would also be a small cleanup if more than one person needed to work on this.
+
+## Deployment guide
+
+You need Terraform, AWS credentials, a Tailscale account and the Tailscale client on your Mac.
+
+1. `export AWS_PROFILE=<your profile>`, then `terraform init` and `terraform apply`.
+2. Paste `tailscale-policy.hujson` into the Tailscale admin console (Access controls) and replace `you@example.com` with your login.
+3. Register the router and the SSH device over SSM with the `tailscale up` commands from `terraform output tailscale_registration_commands`.
+4. Approve the `10.20.2.0/24` route on the router in the admin console (not needed if you've set up autoApprovers for it).
+5. From your Mac, run the commands from `terraform output demo_commands`.
