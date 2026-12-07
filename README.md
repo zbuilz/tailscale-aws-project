@@ -2,8 +2,8 @@
 
 Two independent demonstrations, provisioned with Terraform in a small AWS VPC:
 
-1. **Subnet routing (Flow 1)**: my Mac reaches a private EC2 instance (no public IP, no Tailscale, no internet) by its private VPC IP, through a Tailscale subnet router.
-2. **Tailscale SSH (Flow 2)**: my Mac opens an SSH session to a separate EC2 instance using Tailscale identity instead of SSH keys or an open port 22.
+1. **Subnet routing (Flow 1)**: my laptop reaches a private EC2 instance (no public IP, no Tailscale, no internet) by its private VPC IP, through a Tailscale subnet router.
+2. **Tailscale SSH (Flow 2)**: my laptop opens an SSH session to a separate EC2 instance using Tailscale identity instead of SSH keys or an open port 22.
 
 ## Architecture of Tailscale AWS project
 
@@ -35,10 +35,10 @@ The blue lines are the WireGuard tunnels drawn logically. Physically they go ove
 
 ## Deployment guide
 
-You need Terraform, AWS credentials, a Tailscale account and the Tailscale client on your Mac.
+You need Terraform, AWS credentials, a Tailscale account and the Tailscale client.
 
 1. `export AWS_PROFILE=<your profile>`, then `terraform init` and `terraform apply`.
 2. Paste `tailscale-policy.hujson` into the Tailscale admin console (Access controls) and replace `you@example.com` with your login.
 3. Register the router and the SSH device over SSM with the `tailscale up` commands from `terraform output tailscale_registration_commands`.
 4. Approve the `10.20.2.0/24` route on the router in the admin console (not needed if you've set up autoApprovers for it).
-5. From your Mac, run the commands from `terraform output demo_commands`.
+5. Run the commands from `terraform output demo_commands`.
