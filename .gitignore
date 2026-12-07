@@ -29,3 +29,6 @@ tskey-*
 .DS_Store
 .vscode/
 .idea/
+
+# Personal recording notes (not for the repo)
+runbook.md

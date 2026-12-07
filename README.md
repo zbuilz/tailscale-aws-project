@@ -9,6 +9,8 @@ Two independent demonstrations, provisioned with Terraform in a small AWS VPC:
 
 ![Architecture of Tailscale AWS project](docs/architecture.png)
 
+The blue lines are the WireGuard tunnels drawn logically. Physically they go over the internet and through the internet gateway, either as direct UDP or relayed through a Tailscale DERP server.
+
 ## Why I chose this approach
 
 - The flows cover two of the most common ways people use Tailscale on AWS, which are reaching things that can't run Tailscale (a private instance behind a subnet router), and not needing SSH keys on things that can (Tailscale SSH).
