@@ -13,7 +13,7 @@ The blue lines are the WireGuard tunnels drawn logically. Physically they go ove
 
 ## Why I chose this approach
 
-- The flows cover two of the most common ways people use Tailscale on AWS, which are reaching things that can't run Tailscale (a private instance behind a subnet router), and not needing SSH keys on things that can (Tailscale SSH).
+- The flows cover some of the most common ways people use Tailscale on AWS, which are reaching things that can't run Tailscale (a private instance behind a subnet router), and not needing SSH keys on things that can (Tailscale SSH).
 - There are two separate Tailscale instances on purpose. The subnet router handles Flow 1 and the SSH device handles Flow 2, so neither is on the other's path. I mainly did this so I can demo, break or reason about them independently. The third instance has no public IP, no Tailscale and no internet, which makes it a clean test that the router is the only way in.
 - I used Terraform because I wanted the whole environment to be repeatable. With a `plan` and `apply` it builds the VPC, subnets, security groups, IAM and three instances, and can all be removed with one `destroy`. I applied and re-applied changes throughout testing without needing to click through the console.
 - Each instance sets itself up at first boot from a `.tftpl` template passed in as user data. The router turns on IP forwarding and installs Tailscale, the SSH box just installs Tailscale, and the private box starts a small Python service on the port set in a Terraform variable. I optimized the scripts to stay simple but effective.
